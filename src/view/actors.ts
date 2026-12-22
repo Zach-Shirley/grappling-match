@@ -4,6 +4,7 @@ import { along, compose, fighters, HERE, keysOf, mix, PATHS, points, poseOf, hol
 import { Skin, type Look } from '../body/skin.ts';
 import { N, P, Pair, type Hold, type Pt, type V3 } from '../body/solver.ts';
 import type { Match, Who } from '../sim/match.ts';
+const ROUNDS = 12, AFTER = 5, SPEED = 7.5;
 const add = (a: V3, x: number, y: number, z: number): V3 => [a[0] + x, a[1] + y, a[2] + z];
 /** The one on top leans with the balance point, and the one underneath gives a little. */
 function lean(b: Body, x: number, z: number, k: number, top: boolean): Body { const s = (top ? 1 : 0.22) * k; return { ...b, pelvis: add(b.pelvis, x * 0.05 * s, 0, -z * 0.06 * s), up: add(b.up, x * 0.22 * s, 0, -z * 0.28 * s), cUp: add(b.cUp, x * 0.42 * s, top ? -Math.max(0, z) * 0.25 * s : 0, -z * 0.5 * s), hUp: add(b.hUp, x * 0.2 * s, 0, -z * 0.2 * s) }; }
@@ -31,9 +32,9 @@ export class Actors {
     const e = 1 - Math.exp(-dt * rate); this.breath += dt * (1.4 + 2.2 * (2 - m.f[0].energy - m.f[1].energy)); for (const w of [0, 1] as Who[]) { this.cur[w] = mix(this.cur[w], want[w], e); points(this.cur[w], this.g, w); const i = (w * N + P.chest) * 3, b = Math.sin(this.breath + w * 2) * 0.006 * (1.4 - m.f[w].energy); this.g[i + 1] += b; }
     // what the hands are holding
     const H: Hold[] = [], mir = this.place.mirror; if (a && this.shown > 0.55 && a.move.tap) H.push(...holdsOf(poseOf(a.move.path), m.top, mir)); else for (const k of [0, 1]) { const w = m.links[k]; if (w < 0) continue; const side = (who: Who): 'L' | 'R' => ((m.top === who) === (k === 0) ? !mir : mir) ? 'L' : 'R', me = side(w as Who), it = side((1 - w) as Who); H.push({ by: ('ha' + me) as Pt, who: w as Who, a: ('el' + it) as Pt, b: ('wr' + it) as Pt, t: 0.82, gap: 0.062, k: 0.3 }); }
-    this.pair.holds = H; const n = dt > 0.024 ? 2 : 1; const p = this.pair.p, o = this.old; o.set(p); for (let i = 0; i < n; i++) this.pair.relax(this.g, 0.16, 12);
+    this.pair.holds = H; const n = dt > 0.024 ? 2 : 1; const p = this.pair.p, o = this.old; o.set(p); for (let i = 0; i < n; i++) this.pair.relax(this.g, 0.16, ROUNDS);
     // a limb that pops round another one is slowed to a human speed, then the joints are pulled straight again
-    const top = 7.5 * Math.max(dt, 0.004); let cut = false; for (let i = 0; i < p.length; i += 3) { const d = Math.hypot(p[i] - o[i], p[i + 1] - o[i + 1], p[i + 2] - o[i + 2]); if (d > top) { const k = top / d; cut = true; for (let q = i; q < i + 3; q++) p[q] = o[q] + (p[q] - o[q]) * k; } } if (cut) this.pair.relax(null, 0, 5); this.skins.forEach((s) => s.update(this.pair.p, H, 1 - Math.exp(-dt * 12)));
+    const top = SPEED * Math.max(dt, 0.004); let cut = false; for (let i = 0; i < p.length; i += 3) { const d = Math.hypot(p[i] - o[i], p[i + 1] - o[i + 1], p[i + 2] - o[i + 2]); if (d > top) { const k = top / d; cut = true; for (let q = i; q < i + 3; q++) p[q] = o[q] + (p[q] - o[q]) * k; } } if (cut) this.pair.relax(null, 0, AFTER); this.skins.forEach((s) => s.update(this.pair.p, H, 1 - Math.exp(-dt * 12)));
   }
   middle(out: THREE.Vector3): THREE.Vector3 { const p = this.pair.p; out.set(0, 0, 0); for (const w of [0, 1]) for (const k of [P.waist, P.neck]) { const i = (w * N + k) * 3; out.x += p[i] / 4; out.y += p[i + 1] / 4; out.z += p[i + 2] / 4; } return out; }
 }

@@ -42,9 +42,11 @@ export class Pair {
   /** Both bodies' points: body 0 then body 1. */
   p = new Float64Array(N * 6); v = new Float64Array(N * 6);
   holds: Hold[] = [];
-  private push(a: number, b: number, c: number, d: number, s: number, t: number, want: number, k: number, wa: number, wb: number, wc: number, wd: number): void {
-    const p = this.p, m = near[2]; let nx = p[a] + (p[b] - p[a]) * s - p[c] - (p[d] - p[c]) * t, ny = p[a + 1] + (p[b + 1] - p[a + 1]) * s - p[c + 1] - (p[d + 1] - p[c + 1]) * t, nz = p[a + 2] + (p[b + 2] - p[a + 2]) * s - p[c + 2] - (p[d + 2] - p[c + 2]) * t;
+  private push(a: number, b: number, c: number, d: number, s: number, t: number, want: number, k: number, wa: number, wb: number, wc: number, wd: number, goal: Float64Array | null = null): void {
+    const p = this.p; let m = near[2]; let nx = p[a] + (p[b] - p[a]) * s - p[c] - (p[d] - p[c]) * t, ny = p[a + 1] + (p[b + 1] - p[a + 1]) * s - p[c + 1] - (p[d + 1] - p[c + 1]) * t, nz = p[a + 2] + (p[b + 2] - p[a + 2]) * s - p[c + 2] - (p[d + 2] - p[c + 2]) * t;
     if (m < 1e-5) { nx = 0; ny = 1; nz = 0; } else { nx /= m; ny /= m; nz /= m; }
+    // two limbs caught on the wrong sides of each other slip past instead of staying wedged
+    if (goal) { const q = (o: number) => goal[a + o] + (goal[b + o] - goal[a + o]) * s - goal[c + o] - (goal[d + o] - goal[c + o]) * t; const gx = q(0), gy = q(1), gz = q(2); if (gx * nx + gy * ny + gz * nz < -0.7 * want) { nx = -nx; ny = -ny; nz = -nz; m = -m; k *= 0.35; } }
     const f = [(1 - s) * wa, s * wb, -(1 - t) * wc, -t * wd], sum = (1 - s) * f[0] + s * f[1] - (1 - t) * f[2] - t * f[3]; if (sum < 1e-9) return; const l = ((want - m) * k) / sum;
     [a, b, c, d].forEach((i, q) => { p[i] += nx * l * f[q]; p[i + 1] += ny * l * f[q]; p[i + 2] += nz * l * f[q]; });
   }
@@ -56,7 +58,7 @@ export class Pair {
       else for (let i = 1; i < p.length; i += 3) p[i] -= 0.0009; // weight
       for (const h of this.holds) { const me = (h.who * N + P[h.by]) * 3, o = (1 - h.who) * N, a = (o + P[h.a]) * 3, b = (o + P[h.b]) * 3; let dx = p[a] + (p[b] - p[a]) * h.t - p[me], dy = p[a + 1] + (p[b + 1] - p[a + 1]) * h.t - p[me + 1], dz = p[a + 2] + (p[b + 2] - p[a + 2]) * h.t - p[me + 2]; const d = Math.hypot(dx, dy, dz) || 1, f = ((d - h.gap) / d) * (h.k ?? 0.5); if (d <= h.gap) continue; dx *= f; dy *= f; dz *= f; p[me] += dx * 0.75; p[me + 1] += dy * 0.75; p[me + 2] += dz * 0.75; for (const [q, t] of [[a, 1 - h.t], [b, h.t]]) { p[q] -= dx * 0.25 * t; p[q + 1] -= dy * 0.25 * t; p[q + 2] -= dz * 0.25 * t; } }
       for (let B = 0; B < 2; B++) for (const [i, j] of SELF) { const A = CAPS[i], C = CAPS[j], o = B * N, a = (o + A[0]) * 3, b = (o + A[1]) * 3, c = (o + C[0]) * 3, d = (o + C[1]) * 3; closest(p, a, b, c, d); const want = A[2] + C[2] - A[3] - C[3] - 0.012; if (near[2] < want) this.push(a, b, c, d, near[0], near[1], want, 0.4, W[A[0]], W[A[1]], W[C[0]], W[C[1]]); }
-      for (const A of CAPS) for (const C of CAPS) { const a = A[0] * 3, b = A[1] * 3, c = (N + C[0]) * 3, d = (N + C[1]) * 3; closest(p, a, b, c, d); const want = A[2] + C[2] - (A[3] + C[3]) * 0.6; if (near[2] < want) this.push(a, b, c, d, near[0], near[1], want, 0.6, W[A[0]], W[A[1]], W[C[0]], W[C[1]]); }
+      for (let i = 0; i < CAPS.length; i++) for (let j = 0; j < CAPS.length; j++) { const A = CAPS[i], C = CAPS[j], a = A[0] * 3, b = A[1] * 3, c = (N + C[0]) * 3, d = (N + C[1]) * 3; closest(p, a, b, c, d); const want = A[2] + C[2] - (A[3] + C[3]) * 0.6; if (near[2] < want) this.push(a, b, c, d, near[0], near[1], want, 0.6, W[A[0]], W[A[1]], W[C[0]], W[C[1]], i >= 6 && j >= 6 ? goal : null); }
       for (let q = 0; q < 2; q++) for (let B = 0; B < 2; B++) for (const [i, j, lo, hi] of LINKS) { const a = (B * N + i) * 3, b = (B * N + j) * 3, dx = p[b] - p[a], dy = p[b + 1] - p[a + 1], dz = p[b + 2] - p[a + 2], d = Math.hypot(dx, dy, dz) || 1e-6, want = d < lo ? lo : d > hi ? hi : d; if (want === d) continue; const f = (d - want) / d / (W[i] + W[j]); p[a] += dx * f * W[i]; p[a + 1] += dy * f * W[i]; p[a + 2] += dz * f * W[i]; p[b] -= dx * f * W[j]; p[b + 1] -= dy * f * W[j]; p[b + 2] -= dz * f * W[j]; }
       for (let B = 0; B < 2; B++) for (const C of CAPS) for (const k of [C[0], C[1]]) { const y = (B * N + k) * 3 + 1, m = C[2] - C[3]; if (p[y] < m) p[y] = m; }
     }
