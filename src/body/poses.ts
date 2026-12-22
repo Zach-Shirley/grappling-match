@@ -64,7 +64,7 @@ const at = (x = 0, z = 0, yaw = 0): Place => ({ x, z, yaw, mirror: false });
 POSES.push(...more(POSES[0].bodies, POSES[1].bodies, POSES[2].bodies)); POSES.push(...stand(POSES[0].bodies[1], POSES.find((q) => q.id === 'armbar')!.bodies));
 export const PATHS: Record<string, Path> = {
   double: { via: ['feet', 'shot', 'dump'], to: 'half', land: at(-0.02, -0.42), swap: false }, single: { via: ['feet', 'leg', 'trip'], to: 'closed', land: at(0, -0.5), swap: false }, pull: { via: ['feet', 'sit'], to: 'closed', land: at(0, 0.1, Math.PI), swap: true },
-  mountBack: { via: ['mount', 'spoon'], to: 'back', land: at(0.12, 0), swap: false }, halfBack: { via: ['half', 'under', '^spoon'], to: 'back', land: at(0.12, 0), swap: true },
+  mountBack: { via: ['mount', 'spoon'], to: 'back', land: at(0.12, 0), swap: false }, sideBack: { via: ['side', 'spoon'], to: 'back', land: at(0.12, 0), swap: false }, halfBack: { via: ['half', 'under', '^spoon'], to: 'back', land: at(0.12, 0), swap: true },
   choke: { via: ['back'], to: 'choke', land: at(), swap: false }, armbarBack: { via: ['back', 'spin'], to: 'armbar', land: at(-0.02, 0.12), swap: false },
   slide: { via: ['back', 'slide'], to: 'half', land: { x: 0.18, z: 0.2, yaw: 0, mirror: true }, swap: false }, turnIn: { via: ['back', 'slide', 'turnin'], to: 'closed', land: at(0, 0), swap: true },
   hipbump: { via: ['closed', 'bump1', 'bump2'], to: 'mount', land: at(0.36, 0.44, -2.3), swap: true },
