@@ -14,18 +14,53 @@ export function points(b: Body, out: Float64Array, who: number): void {
   for (const [s, root, leg] of [['L', hl, b.legL], ['R', hr, b.legR]] as [string, V3, Limb][]) { const [k, a] = bend(root, leg.to, leg.hint, L.thigh, L.shin); set(('kn' + s) as Pt, k); set(('an' + s) as Pt, a); set(('to' + s) as Pt, add(a, unit(leg.end ?? [0, 0, 1]), L.foot)); }
 }
 export function goalOf(q: Pose): Float64Array { const g = new Float64Array(N * 6); points(q.bodies[0], g, 0); points(q.bodies[1], g, 1); return g; }
-const flat = { pelvis: [0, 0.11, 0] as V3, up: [0, 0, -1] as V3, front: [0, 1, 0] as V3, cUp: [0, 0.08, -1] as V3, cFront: [0, 1, 0.05] as V3, hUp: [0, 0.32, -1] as V3, hFront: [0, 1, 0.5] as V3 };
+const flat = { pelvis: [0, 0.105, 0] as V3, up: [0, 0, -1] as V3, front: [0, 1, 0] as V3, cUp: [0, -0.02, -1] as V3, cFront: [0, 1, 0] as V3, hUp: [0, 0.3, -1] as V3, hFront: [0, 1, 0.5] as V3 };
 export const POSES: Pose[] = [
   { id: 'closed', name: 'Closed guard', note: 'Legs locked round the waist. The one underneath holds both wrists.', bodies: [
     { pelvis: [0, 0.34, 0.34], up: [0, 1, -0.22], front: [0, -0.2, -1], cUp: [0, 1, -0.42], cFront: [0, -0.4, -1], hUp: [0, 1, -0.35], hFront: [0, -0.35, -1], armL: { to: [-0.17, 0.33, -0.2], hint: [-0.45, 0.4, 0.2], end: [0.2, -0.2, -1] }, armR: { to: [0.17, 0.33, -0.2], hint: [0.45, 0.4, 0.2], end: [-0.2, -0.2, -1] }, legL: { to: [-0.14, 0.05, 0.5], hint: [-0.42, 0, -0.1], end: [0.2, -0.05, 1] }, legR: { to: [0.14, 0.05, 0.5], hint: [0.42, 0, -0.1], end: [-0.2, -0.05, 1] } },
     { ...flat, armL: { to: [0.23, 0.36, -0.14], hint: [0.5, 0.1, -0.3] }, armR: { to: [-0.23, 0.36, -0.14], hint: [-0.5, 0.1, -0.3] }, legL: { to: [0.02, 0.5, 0.58], hint: [0.6, 0.6, 0.1], end: [-0.8, 0.25, 0.35] }, legR: { to: [-0.02, 0.42, 0.6], hint: [-0.6, 0.6, 0.1], end: [0.8, 0.25, 0.35] } }],
     holds: [{ by: 'haL', who: 1, a: 'elR', b: 'wrR', t: 0.85, gap: 0.06 }, { by: 'haR', who: 1, a: 'elL', b: 'wrL', t: 0.85, gap: 0.06 }] },
   { id: 'side', name: 'Side control', note: 'Chest across chest, one arm under the head, one under the far arm.', bodies: [
-    { pelvis: [0.58, 0.24, -0.22], up: [-1, 0.12, -0.12], front: [-0.1, -1, 0], cUp: [-1, 0.02, -0.1], cFront: [0, -1, 0], hUp: [-1, 0, -0.15], hFront: [-0.2, -0.8, -0.6], armL: { to: [-0.33, 0.09, -0.36], hint: [-0.3, 0.2, 0.1], end: [0.1, 0, -1] }, armR: { to: [-0.08, 0.06, -0.7], hint: [0.35, 0.1, -0.7], end: [-1, 0, 0.35] }, legL: { to: [0.72, 0.05, 0.16], hint: [0.2, 0, 0.12], end: [1, -0.05, 0] }, legR: { to: [0.75, 0.05, -0.55], hint: [0.25, 0, -0.55], end: [1, -0.05, 0] } },
-    { ...flat, hFront: [-0.35, 1, 0.4], armL: { to: [0.33, 0.24, -0.16], hint: [0.3, 0, -0.1], end: [0.3, 0.5, 0.6] }, armR: { to: [0.0, 0.42, -0.62], hint: [-0.4, 0.4, -0.4], end: [0.7, 0.3, 0] }, legL: { to: [0.16, 0.05, 0.5], hint: [0.2, 0.9, 0.35] }, legR: { to: [-0.16, 0.05, 0.5], hint: [-0.2, 0.9, 0.35] } }],
-    holds: [] },
+    { pelvis: [0.58, 0.19, -0.2], up: [-1, 0.25, -0.12], front: [-0.1, -1, 0], cUp: [-1, 0.02, -0.1], cFront: [0, -1, 0], hUp: [-1, 0, -0.15], hFront: [-0.2, -0.8, -0.6], armL: { to: [-0.33, 0.09, -0.36], hint: [-0.3, 0.2, 0.1], end: [0.1, 0, -1] }, armR: { to: [-0.08, 0.06, -0.7], hint: [0.35, 0.1, -0.7], end: [-1, 0, 0.35] }, legL: { to: [0.7, 0.05, 0.24], hint: [0.1, 0, 0.32], end: [1, -0.05, 0.25] }, legR: { to: [1.3, 0.13, -0.46], hint: [0.9, -0.6, -0.4], end: [0.25, -1, -0.05] } },
+    { ...flat, hFront: [-0.35, 1, 0.4], armL: { to: [0.36, 0.13, -0.1], hint: [0.5, 0, -0.4], end: [0.4, 0.5, 0.5] }, armR: { to: [0.08, 0.47, -0.24], hint: [-0.4, 0.6, -0.3], end: [1, -0.05, 0.1] }, legL: { to: [0.16, 0.05, 0.5], hint: [0.2, 0.9, 0.35] }, legR: { to: [-0.16, 0.05, 0.5], hint: [-0.2, 0.9, 0.35] } }],
+    holds: [{ by: 'haR', who: 1, a: 'neck', b: 'ribs', t: 0.6, gap: 0.14 }, { by: 'haL', who: 1, a: 'hipL', b: 'knL', t: 0.1, gap: 0.12 }] },
   { id: 'mount', name: 'Mount', note: 'Sitting on the belly, knees tight, hands ready to post.', bodies: [
     { pelvis: [0, 0.36, -0.1], up: [0, 1, -0.5], front: [0, -0.5, -1], cUp: [0, 1, -0.9], cFront: [0, -0.9, -1], hUp: [0, 1, -0.8], hFront: [0, -0.9, -1], armL: { to: [-0.34, 0.1, -0.72], hint: [-0.6, 0.45, -0.4], end: [-0.2, -0.3, -1] }, armR: { to: [0.34, 0.1, -0.72], hint: [0.6, 0.45, -0.4], end: [0.2, -0.3, -1] }, legL: { to: [-0.23, 0.05, 0.14], hint: [-0.4, 0, -0.6], end: [0.15, -0.03, 1] }, legR: { to: [0.23, 0.05, 0.14], hint: [0.4, 0, -0.6], end: [-0.15, -0.03, 1] } },
     { ...flat, armL: { to: [0.17, 0.34, -0.12], hint: [0.35, 0, -0.2], end: [-0.2, 0.6, 0.6] }, armR: { to: [-0.17, 0.34, -0.12], hint: [-0.35, 0, -0.2], end: [0.2, 0.6, 0.6] }, legL: { to: [0.15, 0.05, 0.52], hint: [0.2, 0.9, 0.35] }, legR: { to: [-0.15, 0.05, 0.52], hint: [-0.2, 0.9, 0.35] } }],
-    holds: [] },
+    holds: [{ by: 'haL', who: 1, a: 'hipR', b: 'knR', t: 0.25, gap: 0.11 }, { by: 'haR', who: 1, a: 'hipL', b: 'knL', t: 0.25, gap: 0.11 }] },
 ];
+
+/** Where a position sits on the mat, and which way it is turned or mirrored. */
+export interface Place { x: number; z: number; yaw: number; mirror: boolean }
+const turn = (v: V3, q: Place, move: boolean): V3 => { const x = q.mirror ? -v[0] : v[0], c = Math.cos(q.yaw), s = Math.sin(q.yaw); return [x * c + v[2] * s + (move ? q.x : 0), v[1], -x * s + v[2] * c + (move ? q.z : 0)]; };
+const limb = (l: Limb, q: Place): Limb => ({ to: turn(l.to, q, true), hint: turn(l.hint, q, true), end: l.end && turn(l.end, q, false) });
+export function placed(b: Body, q: Place): Body { const v = (a: V3) => turn(a, q, false), m = q.mirror; return { pelvis: turn(b.pelvis, q, true), up: v(b.up), front: v(b.front), cUp: v(b.cUp), cFront: v(b.cFront), hUp: v(b.hUp), hFront: v(b.hFront), armL: limb(m ? b.armR : b.armL, q), armR: limb(m ? b.armL : b.armR, q), legL: limb(m ? b.legR : b.legL, q), legR: limb(m ? b.legL : b.legR, q) }; }
+const swapLR = (k: Pt): Pt => (k.endsWith('L') ? k.slice(0, -1) + 'R' : k.endsWith('R') ? k.slice(0, -1) + 'L' : k) as Pt;
+/** Holds of a pose for fighters: `top` says which fighter plays body 0. */
+export const holdsOf = (q: Pose, top: 0 | 1, mirror: boolean): Hold[] => q.holds.map((h) => ({ ...h, who: (top ? 1 - h.who : h.who) as 0 | 1, ...(mirror ? { by: swapLR(h.by), a: swapLR(h.a), b: swapLR(h.b) } : {}) }));
+/** Both fighters' bodies for a pose at a place. */
+export const fighters = (q: Pose, at: Place, top: 0 | 1): [Body, Body] => { const a = placed(q.bodies[0], at), b = placed(q.bodies[1], at); return top ? [b, a] : [a, b]; };
+const mv = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], md = (a: V3, b: V3, t: number) => unit(mv(unit(a), unit(b), t)), ml = (a: Limb, b: Limb, t: number): Limb => ({ to: mv(a.to, b.to, t), hint: mv(a.hint, b.hint, t), end: a.end && b.end ? md(a.end, b.end, t) : t < 0.5 ? a.end : b.end });
+export const mix = (a: Body, b: Body, t: number): Body => ({ pelvis: mv(a.pelvis, b.pelvis, t), up: md(a.up, b.up, t), front: md(a.front, b.front, t), cUp: md(a.cUp, b.cUp, t), cFront: md(a.cFront, b.cFront, t), hUp: md(a.hUp, b.hUp, t), hFront: md(a.hFront, b.hFront, t), armL: ml(a.armL, b.armL, t), armR: ml(a.armR, b.armR, t), legL: ml(a.legL, b.legL, t), legR: ml(a.legR, b.legR, t) });
+/** Smooth path through a list of keyframes, 0 to 1. */
+export function along(keys: [Body, Body][], t: number): [Body, Body] { const n = keys.length - 1, x = Math.min(n - 1e-6, Math.max(0, t * n)), i = Math.floor(x), f = x - i, e = f * f * (3 - 2 * f) * 0.5 + f * 0.5; return [mix(keys[i][0], keys[i + 1][0], e), mix(keys[i][1], keys[i + 1][1], e)]; }
+
+const G = POSES[0].bodies;
+POSES.push(
+  { id: 'bump1', name: 'Hip bump: sitting up', note: 'The one underneath sits up on one hand, throws an arm over the shoulder and drives the hips in.', bodies: [
+    { ...G[0], pelvis: [0.06, 0.34, 0.42], up: [0.12, 1, 0.12], cUp: [0.26, 1, 0.2], cFront: [0, -0.1, -1], hUp: [0.2, 1, 0.1], hFront: [0.2, -0.2, -1], armL: { to: [-0.14, 0.3, 0.02], hint: [-0.5, 0.4, 0.4], end: [0.3, -0.4, -1] }, armR: { to: [0.34, 0.36, 0.02], hint: [0.6, 0.4, 0.4], end: [0, -0.5, -1] } },
+    { pelvis: [-0.01, 0.17, 0.06], up: [0.06, 1, -0.15], front: [0.15, 0.2, 1], cUp: [0.22, 1, 0.12], cFront: [0.45, 0.1, 1], hUp: [0.1, 1, 0.1], hFront: [0.5, 0, 1], armL: { to: [0.42, 0.07, -0.28], hint: [0.5, 0.4, -0.6], end: [0.3, -0.5, -0.8] }, armR: { to: [0.36, 0.76, 0.42], hint: [-0.3, 0.9, 0.3], end: [0.5, -0.7, 0.2] }, legL: { to: [0.3, 0.12, 0.74], hint: [0.62, 0.4, 0.2], end: [-0.3, 0.1, 1] }, legR: { to: [-0.12, 0.34, 0.78], hint: [-0.6, 0.5, 0.2], end: [0.5, 0.1, 1] } }],
+    holds: [{ by: 'haR', who: 1, a: 'shR', b: 'elR', t: 0.5, gap: 0.08 }] },
+  { id: 'bump2', name: 'Hip bump: going over', note: 'Hips high, the top fighter tips over the trapped arm.', bodies: [
+    { pelvis: [0.26, 0.27, 0.46], up: [0.85, 0.62, 0.25], front: [-0.35, 0.25, -1], cUp: [1, 0.3, 0.3], cFront: [-0.3, 0.4, -1], hUp: [1, 0.45, 0.25], hFront: [-0.2, 0.5, -1], armL: { to: [0.3, 0.62, 0.12], hint: [0.6, 0.9, 0.5], end: [-0.4, 0.3, -1] }, armR: { to: [0.5, 0.12, 0.08], hint: [0.9, 0, 0.3], end: [-0.4, -0.2, -1] }, legL: { to: [-0.1, 0.3, 0.86], hint: [-0.2, 0.5, 0.2], end: [-0.5, 0.2, 1] }, legR: { to: [0.0, 0.06, 0.72], hint: [0, 0, 0.1], end: [-0.6, 0, 1] } },
+    { pelvis: [0.02, 0.36, 0.2], up: [0.4, 1, 0.1], front: [0.8, -0.35, 0.8], cUp: [0.75, 0.8, 0.25], cFront: [0.6, -0.6, 0.6], hUp: [0.8, 0.8, 0.3], hFront: [0.6, -0.6, 0.5], armL: { to: [0.62, 0.07, -0.22], hint: [0.3, 0.6, -0.7], end: [0.5, -0.3, -0.4] }, armR: { to: [0.68, 0.5, 0.42], hint: [0.3, 0.9, 0.7], end: [0.5, -0.6, 0] }, legL: { to: [-0.02, 0.05, -0.12], hint: [0.5, 0, -0.1], end: [-1, 0, -0.4] }, legR: { to: [0.02, 0.2, 0.92], hint: [-0.3, 0.8, 0.8], end: [0.8, -0.2, 0.6] } }],
+    holds: [] });
+/** The moves as paths of poses. `land` is where the next position sits, measured in the frame of the one it left; `swap` when top and bottom trade places. */
+export interface Path { via: string[]; to: string; land: Place; swap: boolean }
+const HERE: Place = { x: 0, z: 0, yaw: 0, mirror: false };
+export const PATHS: Record<string, Path> = { hipbump: { via: ['closed', 'bump1', 'bump2'], to: 'mount', land: { x: 0.36, z: 0.44, yaw: -2.3, mirror: false }, swap: true } };
+export const poseOf = (id: string): Pose => POSES.find((q) => q.id === id)!;
+export const compose = (a: Place, b: Place): Place => { const [x, , z] = turn([b.x, 0, b.z], a, true); return { x, z, yaw: a.yaw + (a.mirror ? -b.yaw : b.yaw), mirror: a.mirror !== b.mirror }; };
+/** Keyframes of a move for both fighters. */
+export const keysOf = (q: Path, at: Place, top: 0 | 1): [Body, Body][] => [...q.via.map((id) => fighters(poseOf(id), at, top)), fighters(poseOf(q.to), compose(at, q.land), q.swap ? ((1 - top) as 0 | 1) : top)];
+export { HERE };
