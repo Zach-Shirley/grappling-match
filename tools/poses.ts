@@ -1,0 +1,5 @@
+/** Settles every authored pose and reports overlap between bodies, joint strain and how far the pose had to move. */
+import { goalOf, POSES } from '../src/body/poses.ts'; import { CAPS, P, Pair } from '../src/body/solver.ts';
+const K = Object.keys(P), cap = (i: number) => (i < 0 ? '-' : `${K[CAPS[i][0]]}-${K[CAPS[i][1]]}`); let bad = 0;
+for (const q of POSES) { const s = new Pair(), g = goalOf(q); s.p.set(g); s.holds = q.holds; const b = s.overlap(); for (let i = 0; i < 6; i++) s.relax(g, 0.06, 30); s.relax(null, 0, 40); const o = s.overlap(), t = s.strain(); let mv = 0, w = 0; for (let i = 0; i < g.length; i += 3) { const d = Math.hypot(s.p[i] - g[i], s.p[i + 1] - g[i + 1], s.p[i + 2] - g[i + 2]); if (d > mv) { mv = d; w = i / 3; } } const ok = o.depth < 0.012 && t.by < 0.02; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${q.name.padEnd(14)} overlap ${(b.depth * 100).toFixed(1)} -> ${(o.depth * 100).toFixed(1)} cm (${cap(o.a)} / ${cap(o.b)}), strain ${(t.by * 100).toFixed(1)} cm ${t.link}, moved ${(mv * 100).toFixed(0)} cm (${w >= 23 ? 1 : 0} ${K[w % 23]})`); }
+process.exit(bad ? 1 : 0);
