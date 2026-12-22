@@ -1,4 +1,5 @@
 /** Authored positions. Body 0 is the one on top, body 1 the one underneath, whose head points to -z. Left and right are the person's own. */
+import { more } from './more.ts';
 import { LEN as L, N, P, type Hold, type Pt, type V3 } from './solver.ts';
 export interface Limb { to: V3; hint: V3; end?: V3 }
 export interface Body { pelvis: V3; up: V3; front: V3; cUp: V3; cFront: V3; hUp: V3; hFront: V3; armL: Limb; armR: Limb; legL: Limb; legR: Limb }
@@ -58,7 +59,15 @@ POSES.push(
 /** The moves as paths of poses. `land` is where the next position sits, measured in the frame of the one it left; `swap` when top and bottom trade places. */
 export interface Path { via: string[]; to: string; land: Place; swap: boolean }
 const HERE: Place = { x: 0, z: 0, yaw: 0, mirror: false };
-export const PATHS: Record<string, Path> = { hipbump: { via: ['closed', 'bump1', 'bump2'], to: 'mount', land: { x: 0.36, z: 0.44, yaw: -2.3, mirror: false }, swap: true } };
+const at = (x = 0, z = 0, yaw = 0): Place => ({ x, z, yaw, mirror: false });
+POSES.push(...more(POSES[0].bodies, POSES[1].bodies, POSES[2].bodies));
+export const PATHS: Record<string, Path> = {
+  hipbump: { via: ['closed', 'bump1', 'bump2'], to: 'mount', land: at(0.36, 0.44, -2.3), swap: true },
+  kimura: { via: ['closed'], to: 'kimura', land: at(), swap: false }, guillotine: { via: ['closed'], to: 'guillotine', land: at(), swap: false },
+  open: { via: ['closed', 'open'], to: 'half', land: at(), swap: false }, recover: { via: ['half', 'open'], to: 'closed', land: at(), swap: false }, pass: { via: ['half'], to: 'side', land: at(), swap: false },
+  step: { via: ['side', 'step'], to: 'mount', land: at(), swap: false }, shrimp: { via: ['side', 'shrimp'], to: 'half', land: at(), swap: false }, americanaSide: { via: ['side'], to: 'americanaSide', land: at(), swap: false },
+  bridge: { via: ['mount', 'bridge1', 'bridge2'], to: 'closed', land: at(0.42, 0), swap: true }, elbow: { via: ['mount'], to: 'half', land: at(), swap: false }, americana: { via: ['mount'], to: 'americana', land: at(), swap: false }, armbar: { via: ['mount', 'armbar1'], to: 'armbar', land: at(), swap: false },
+};
 export const poseOf = (id: string): Pose => POSES.find((q) => q.id === id)!;
 export const compose = (a: Place, b: Place): Place => { const [x, , z] = turn([b.x, 0, b.z], a, true); return { x, z, yaw: a.yaw + (a.mirror ? -b.yaw : b.yaw), mirror: a.mirror !== b.mirror }; };
 /** Keyframes of a move for both fighters. */
