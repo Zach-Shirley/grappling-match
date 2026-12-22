@@ -1,0 +1,6 @@
+/** Nudges each move's base strength until it works about as often as its kind should between equal, skilled opponents. Prints the numbers to paste. Usage: tune.ts [rounds] [matches] [seed] */
+import { Bot, duel, LEVELS, STYLES } from '../src/sim/bot.ts'; import { MOVES, type Who } from '../src/sim/match.ts';
+const [R = '10', n = '30', seed = '1'] = process.argv.slice(2), want = (m: (typeof MOVES)[0]) => (m.tap ? 0.24 : m.swap ? 0.36 : 0.46), S: Record<string, [number, number]> = {};
+for (let r = 0; r < +R; r++) { for (const m of MOVES) { const o = S[m.id] ?? [0, 0]; S[m.id] = [o[0] * 0.6, o[1] * 0.6]; } for (let i = 0; i < +n; i++) { const L = LEVELS[3 + (i % 2)], q = +seed * 9999 + r * 501 + i * 7, mk = (w: Who) => { const b = new Bot(w, L, STYLES[0], q + w * 3); b.even = true; return b; }, g = duel(mk(0), mk(1), (i & 1) as Who); for (const e of g.events) { if (e.kind === 'start' || e.kind === 'chain') S[e.what][0]++; if (e.kind === 'land' || e.kind === 'tap') S[e.what][1]++; } }
+  const k = 0.16 * (1 - (0.6 * r) / +R); for (const m of MOVES) { const [a, b] = S[m.id], rate = (b + want(m) * 3) / (a + 3); m.base += k * (want(m) - rate); if (a < 3) m.base += 0.004; } }
+for (const m of MOVES) console.log(`${m.id} ${m.base.toFixed(3)} ${S[m.id][0].toFixed(0)} tried ${((S[m.id][1] / (S[m.id][0] || 1)) * 100).toFixed(0)}%`);

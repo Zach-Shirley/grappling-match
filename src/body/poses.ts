@@ -34,6 +34,7 @@ export const POSES: Pose[] = [
 /** Where a position sits on the mat, and which way it is turned or mirrored. */
 export interface Place { x: number; z: number; yaw: number; mirror: boolean }
 const turn = (v: V3, q: Place, move: boolean): V3 => { const x = q.mirror ? -v[0] : v[0], c = Math.cos(q.yaw), s = Math.sin(q.yaw); return [x * c + v[2] * s + (move ? q.x : 0), v[1], -x * s + v[2] * c + (move ? q.z : 0)]; };
+export { turn };
 const limb = (l: Limb, q: Place): Limb => ({ to: turn(l.to, q, true), hint: turn(l.hint, q, true), end: l.end && turn(l.end, q, false) });
 export function placed(b: Body, q: Place): Body { const v = (a: V3) => turn(a, q, false), m = q.mirror; return { pelvis: turn(b.pelvis, q, true), up: v(b.up), front: v(b.front), cUp: v(b.cUp), cFront: v(b.cFront), hUp: v(b.hUp), hFront: v(b.hFront), armL: limb(m ? b.armR : b.armL, q), armR: limb(m ? b.armL : b.armR, q), legL: limb(m ? b.legR : b.legL, q), legR: limb(m ? b.legL : b.legR, q) }; }
 const swapLR = (k: Pt): Pt => (k.endsWith('L') ? k.slice(0, -1) + 'R' : k.endsWith('R') ? k.slice(0, -1) + 'L' : k) as Pt;
@@ -65,11 +66,13 @@ export const PATHS: Record<string, Path> = {
   hipbump: { via: ['closed', 'bump1', 'bump2'], to: 'mount', land: at(0.36, 0.44, -2.3), swap: true },
   kimura: { via: ['closed'], to: 'kimura', land: at(), swap: false }, guillotine: { via: ['closed'], to: 'guillotine', land: at(), swap: false },
   open: { via: ['closed', 'open'], to: 'half', land: at(), swap: false }, recover: { via: ['half', 'open'], to: 'closed', land: at(), swap: false }, pass: { via: ['half'], to: 'side', land: at(), swap: false },
+  stand: { via: ['closed', 'open'], to: 'side', land: at(), swap: false }, roll: { via: ['half', 'bridge2'], to: 'half', land: at(0.5, 0), swap: true },
+  bridgeSide: { via: ['side', '~bridge2'], to: 'side', land: at(-0.5, 0), swap: true },
   step: { via: ['side', 'step'], to: 'mount', land: at(), swap: false }, shrimp: { via: ['side', 'shrimp'], to: 'half', land: at(), swap: false }, americanaSide: { via: ['side'], to: 'americanaSide', land: at(), swap: false },
   bridge: { via: ['mount', 'bridge1', 'bridge2'], to: 'closed', land: at(0.42, 0), swap: true }, elbow: { via: ['mount'], to: 'half', land: at(), swap: false }, americana: { via: ['mount'], to: 'americana', land: at(), swap: false }, armbar: { via: ['mount', 'armbar1'], to: 'armbar', land: at(), swap: false },
 };
 export const poseOf = (id: string): Pose => POSES.find((q) => q.id === id)!;
 export const compose = (a: Place, b: Place): Place => { const [x, , z] = turn([b.x, 0, b.z], a, true); return { x, z, yaw: a.yaw + (a.mirror ? -b.yaw : b.yaw), mirror: a.mirror !== b.mirror }; };
 /** Keyframes of a move for both fighters. */
-export const keysOf = (q: Path, at: Place, top: 0 | 1): [Body, Body][] => [...q.via.map((id) => fighters(poseOf(id), at, top)), fighters(poseOf(q.to), compose(at, q.land), q.swap ? ((1 - top) as 0 | 1) : top)];
+export const keysOf = (q: Path, at: Place, top: 0 | 1): [Body, Body][] => [...q.via.map((id) => (id[0] === '~' ? fighters(poseOf(id.slice(1)), { ...at, mirror: !at.mirror }, top) : fighters(poseOf(id), at, top))), fighters(poseOf(q.to), compose(at, q.land), q.swap ? ((1 - top) as 0 | 1) : top)];
 export { HERE };

@@ -1,0 +1,5 @@
+/** One match as text. Usage: trace.ts <levelA> <levelB> <seed> */
+import { Bot, LEVELS } from '../src/sim/bot.ts'; import { Match, type Who } from '../src/sim/match.ts';
+const [a = '5', b = '5', q = '1'] = process.argv.slice(2), g = new Match(1).begun((+q % 2) as Who), B = [new Bot(0, LEVELS[+a - 1], undefined, +q * 11 + 3), new Bot(1, LEVELS[+b - 1], undefined, +q * 11 + 8)]; let n = 0, next = 0; const f = (x: number) => x.toFixed(2).padStart(5);
+while (!g.over && g.t < 260) { g.step([B[0].act(g), B[1].act(g)]); for (; n < g.events.length; n++) { const e = g.events[n]; if (!['grip', 'strip', 'effort'].includes(e.kind)) console.log(`${g.t.toFixed(1).padStart(6)} ${'AB'[e.who]} ${e.kind} ${e.what} ${e.n ?? ''}  p ${f(g.att?.p ?? 0)}`); } if (g.t > next) { next += 5; console.log(`${g.t.toFixed(1).padStart(6)}   ${g.pos} top ${'AB'[g.top]} bal ${f(g.bal[0])}${f(g.bal[1])} energy ${f(g.f[0].energy)}${f(g.f[1].energy)} links ${g.links} plan ${(B[0] as any).plan?.id} / ${(B[1] as any).plan?.id} want ${g.f[0].want.map(f)} / ${g.f[1].want.map(f)} ${g.att ? g.att.move.id + f(g.att.p) + f(g.force()) : ''}`); } }
+console.log(g.over, g.points, g.advs, g.warns);

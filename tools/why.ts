@@ -1,0 +1,5 @@
+/** Who starts what against whom, and how it ends. Usage: why.ts <levelA> <levelB> [matches] */
+import { Bot, duel, LEVELS } from '../src/sim/bot.ts'; import { MOVES, type Who } from '../src/sim/match.ts';
+const [a = '5', b = '3', n = '40'] = process.argv.slice(2), S: Record<string, number[]> = {}; let w = 0;
+for (let i = 0; i < +n; i++) { const g = duel(new Bot(0, LEVELS[+a - 1], undefined, i * 11 + 3), new Bot(1, LEVELS[+b - 1], undefined, i * 11 + 8), (i % 2) as Who); if (g.over!.who === 0) w++; for (const e of g.events) { const k = ['start', 'chain'].includes(e.kind) ? 0 : ['land', 'tap'].includes(e.kind) ? 1 : -1; if (k >= 0) (S[e.what] ??= [0, 0, 0, 0])[e.who * 2 + k]++; } }
+console.log(`L${a} won ${((w / +n) * 100).toFixed(0)}% against L${b}`); for (const m of MOVES) { const s = S[m.id] ?? [0, 0, 0, 0], q = (x: number, y: number) => `${y}/${x}`.padEnd(9) + (x ? `${((y / x) * 100).toFixed(0)}%` : '-').padEnd(6); console.log(`${m.id.padEnd(14)} L${a} ${q(s[0], s[1])} L${b} ${q(s[2], s[3])}`); }
